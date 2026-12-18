@@ -61,7 +61,12 @@ python -m src.quality                  # fit quality-gate thresholds on the trai
 python -m src.train --model baseline
 python -m src.train --model mobilenet
 python -m src.train --model efficientnet
-python -m src.train --model efficientnet --head regression
+python -m src.train --model efficientnet --head regression        # M3-R; tunes cut-offs on validation
+python -m src.train --model efficientnet --no-ben-graham --no-class-weights   # E3-A ablation
+python -m src.train --model efficientnet --no-class-weights                   # E3-B
+python -m src.train --model efficientnet --no-ben-graham                      # E3-C
+python -m src.train --model efficientnet --finetune-idrid           # E4: 5-epoch fine-tune on IDRiD train
+python -m src.train --plot-only                                     # learning curves for every run
 python -m src.evaluate --all
 python -m src.uncertainty
 python -m src.export_tflite
@@ -69,6 +74,8 @@ python app.py
 ```
 
 Set `TRUSTLENS_DEBUG=1` to run any step on a stratified 200-image subset.
+
+Long runs (M3, M3-R, E3, E4) can go to a Kaggle GPU with `notebooks/02_train_kaggle.ipynb`. Every run appends a row to `reports/runs.csv` (parameters, training time, ms per image, validation QWK), logs its epochs to `reports/logs/<run>.csv` and keeps its best weights in `models/<run>.weights.h5`.
 
 ## Results
 
