@@ -5,6 +5,9 @@
 * ``set_mc_dropout()``     - switch MC Dropout on/off for every such layer in a model
 * ``build_baseline()``     - M1: CNN trained from scratch (lower bound)
 * ``build_mobilenet()``    - M2: MobileNetV2 with ImageNet weights (lightweight)
+* ``build_efficientnet()`` - M3 / M3-R: EfficientNetB0, softmax or regression head
+* ``build_model()``        - build any of the above by name (used by train.py)
+* ``ensemble_predict()``   - M4: average of the M2 and M3 softmax outputs
 
 Every model takes 224x224x3 images with raw pixel values 0-255 (as produced by
 ``data.make_dataset``) and does its own scaling inside, because each network
@@ -149,6 +152,90 @@ def build_mobilenet(num_classes: int = config.NUM_CLASSES, weights: str = "image
         MCDropout(config.HYPERPARAMS["transfer_phase1"]["mc_dropout"], name="mc_dropout"),
         layers.Dense(num_classes, activation="softmax", name="grade"),
     ], name="mobilenet_v2")
+
+
+# --------------------------------------------------------------------------
+# M3 / M3-R: EfficientNetB0 transfer learning (softmax or regression head)
+# --------------------------------------------------------------------------
+def build_efficientnet(head: str = "softmax", num_classes: int = config.NUM_CLASSES,
+                       weights: str = "imagenet") -> keras.Sequential:
+    """M3 (``head="softmax"``) or M3-R (``head="regression"``): EfficientNetB0 + new head.
+
+    EfficientNetB0 rescales and normalises its input internally, so it takes
+    the raw 0-255 pixels straight from the data pipeline (no Rescaling layer).
+    The backbone starts frozen for phase 1 of training.
+
+    Args:
+        head: ``"softmax"`` gives 5 grade probabilities (M3); ``"regression"``
+            gives one number such as 2.3 (M3-R), which ``thresholds.py`` turns
+            into a grade with cut-offs tuned on the validation split.
+        num_classes: number of output grades (softmax head only).
+        weights: ``"imagenet"`` for transfer learning, ``None`` for tests.
+    """
+    if head not in ("softmax", "regression"):
+        raise ValueError(f"Unknown head: {head!r} (use 'softmax' or 'regression')")
+    base = keras.applications.EfficientNetB0(include_top=False, weights=weights,
+                                             input_shape=INPUT_SHAPE)
+    base.trainable = False                  # phase 1: only the new head learns
+    if head == "softmax":
+        output = layers.Dense(num_classes, activation="softmax", name="grade")
+    else:
+        output = layers.Dense(1, activation="linear", name="grade_score")
+    return keras.Sequential([
+        keras.Input(shape=INPUT_SHAPE, name="image"),
+        build_augmentation(),
+        base,                               # named "efficientnetb0" (used by Grad-CAM)
+        layers.GlobalAveragePooling2D(name="gap"),
+        layers.BatchNormalization(name="head_bn"),
+        MCDropout(config.HYPERPARAMS["transfer_phase1"]["mc_dropout"], name="mc_dropout"),
+        output,
+    ], name="efficientnet_b0" if head == "softmax" else "efficientnet_b0_regression")
+
+
+MODEL_BUILDERS = {
+    "baseline": lambda head, weights: build_baseline(),
+    "mobilenet": lambda head, weights: build_mobilenet(weights=weights),
+    "efficientnet": lambda head, weights: build_efficientnet(head=head, weights=weights),
+}
+
+
+def build_model(name: str, head: str = "softmax", weights: str = "imagenet") -> keras.Sequential:
+    """Build any candidate by name: ``"baseline"``, ``"mobilenet"`` or ``"efficientnet"``.
+
+    Only EfficientNet has a regression variant; asking for it on another
+    model is an error rather than a silent softmax model.
+    """
+    if name not in MODEL_BUILDERS:
+        raise ValueError(f"Unknown model: {name!r} (choose from {sorted(MODEL_BUILDERS)})")
+    if head == "regression" and name != "efficientnet":
+        raise ValueError("The regression head (M3-R) is only defined for EfficientNetB0")
+    return MODEL_BUILDERS[name](head, weights)
+
+
+def is_transfer_model(model: keras.Model) -> bool:
+    """True if the model contains a pretrained backbone (trained in two phases)."""
+    try:
+        get_backbone(model)
+        return True
+    except ValueError:
+        return False
+
+
+def ensemble_predict(models_list: list, data, batch_size: int = config.BATCH_SIZE):
+    """M4: average the softmax outputs of several trained models (no training needed).
+
+    Args:
+        models_list: trained softmax models (M2 and M3 for M4).
+        data: a batch of images (array) or a ``tf.data`` dataset of images.
+    Returns:
+        The mean probability matrix, shape (n_images, 5).
+    """
+    import numpy as np
+
+    outputs = [m.predict(data, batch_size=batch_size, verbose=0) for m in models_list]
+    if any(o.shape[-1] != config.NUM_CLASSES for o in outputs):
+        raise ValueError("Ensembling needs softmax models with one column per grade")
+    return np.mean(outputs, axis=0)
 
 
 def inference_model(model: keras.Model) -> keras.Sequential:
