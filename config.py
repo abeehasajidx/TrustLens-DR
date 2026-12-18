@@ -17,6 +17,26 @@ import os
 from pathlib import Path
 
 
+def _load_dotenv(path: Path) -> None:
+    """Copy ``KEY=value`` lines from a git-ignored ``.env`` file into the environment.
+
+    This is how the Kaggle API token (``KAGGLE_API_TOKEN``) reaches kagglehub
+    without ever being written into the code. Variables already set in the
+    shell win over the file.
+    """
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip("'\""))
+
+
+_load_dotenv(Path(__file__).resolve().parent / ".env")
+
+
 def _env_flag(name: str, default: bool) -> bool:
     """Read a true/false switch from an environment variable."""
     value = os.environ.get(name)

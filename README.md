@@ -37,7 +37,7 @@ python -c "import tensorflow as tf; print(tf.__version__)"
 
 ### Data access (through APIs, no manual download)
 
-* **APTOS 2019** is fetched with the Kaggle API (`kagglehub`). Create a token at kaggle.com → Settings → API, save it to `~/.kaggle/access_token` (or set `KAGGLE_API_TOKEN`), and accept the rules on the [competition page](https://www.kaggle.com/competitions/aptos2019-blindness-detection) once.
+* **APTOS 2019** is fetched with the Kaggle API (`kagglehub`). Create a token at kaggle.com → Settings → API, copy `.env.example` to `.env` and put it in `KAGGLE_API_TOKEN` (or save it to `~/.kaggle/access_token`), and accept the rules on the [competition page](https://www.kaggle.com/competitions/aptos2019-blindness-detection) once.
 * **IDRiD (Disease Grading)** is fetched from its Hugging Face mirror with `huggingface_hub` (no token needed).
 * On a Kaggle notebook with the APTOS competition attached, `/kaggle/input/aptos2019-blindness-detection` is used directly.
 * To use a copy you already have, set `APTOS_DIR=/path/to/aptos` or `IDRID_DIR=/path/to/idrid`.
