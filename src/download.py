@@ -106,6 +106,7 @@ def get_idrid_dir() -> Path:
     out_dir = config.RAW_DIR / "idrid"
     labels_csv = out_dir / "labels.csv"
     if labels_csv.exists():                          # already unpacked earlier
+        _make_idrid_ids_unique(labels_csv)
         return out_dir
 
     from huggingface_hub import hf_hub_download, list_repo_files
@@ -136,9 +137,29 @@ def _unpack_parquet(parquet_path: Path, out_dir: Path, split: str) -> list:
         suffix = _guess_suffix(image["bytes"])
         file_path = out_dir / f"{image_id}{suffix}"
         file_path.write_bytes(image["bytes"])
-        rows.append({"id_code": image_id, "diagnosis": int(record.label),
+        rows.append({"id_code": f"{split}_{image_id}", "diagnosis": int(record.label),
                      "split": split, "path": str(file_path.relative_to(out_dir.parent))})
     return rows
+
+
+def _make_idrid_ids_unique(labels_csv: Path) -> None:
+    """Prefix IDRiD ids with their split (``train_IDRiD_001``, ``test_IDRiD_001``).
+
+    IDRiD numbers its train photos IDRiD_001-413 and its test photos
+    IDRiD_001-103 again, so the plain file names clash: processed PNGs,
+    quality metadata and predictions are all keyed by ``id_code`` and a test
+    photo would overwrite the train photo with the same number. Copies
+    unpacked before this fix are repaired in place; the raw files keep their
+    original names.
+    """
+    labels = pd.read_csv(labels_csv)
+    if labels["id_code"].is_unique:
+        return
+    prefix = labels["split"] + "_"
+    already = labels["id_code"].str.startswith(("train_", "test_"))
+    labels.loc[~already, "id_code"] = prefix[~already] + labels.loc[~already, "id_code"]
+    labels.to_csv(labels_csv, index=False)
+    print(f"Made IDRiD ids unique by prefixing their split ({labels_csv})")
 
 
 def _guess_suffix(data: bytes) -> str:
