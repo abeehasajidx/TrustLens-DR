@@ -89,15 +89,38 @@ def apply_circle_mask(image: np.ndarray) -> np.ndarray:
     return image * mask[:, :, None]
 
 
+def retina_mask(image: np.ndarray, threshold: int = config.CROP_THRESHOLD) -> np.ndarray:
+    """Return a uint8 mask (1 = retina) of the non-black pixels inside the circle.
+
+    Many photos (all of IDRiD, many APTOS ones) cut the retina flat at the top
+    and bottom, so the circle alone still contains black bands. A small
+    closing fills dark specks inside the retina so they are not masked out.
+    """
+    grey = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
+    mask = (grey > threshold).astype(np.uint8)
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
+    return mask * circle_mask(image.shape[0])
+
+
 def ben_graham(image: np.ndarray, sigma: float = config.BEN_GRAHAM_SIGMA) -> np.ndarray:
-    """Step 4: subtract the local average colour: ``4*img - 4*blur(img) + 128``.
+    """Step 4: subtract the local average colour: ``4*img - 4*local_average + 128``.
 
     This evens out lighting and colour differences between cameras and makes
-    small lesions stand out against the background.
+    small lesions stand out against the background. The local average is taken
+    over retina pixels only (blur of the masked image divided by blur of the
+    mask). A plain blur would mix in the black background near the edge and
+    leave a dark ring there, the "boundary effect" Graham removed by clipping
+    to 90% of the radius; at 224 px that clip would cost too much retina, and
+    it would not handle retinas cut flat at the top and bottom. The result is
+    then masked to the retina, so the background stays black instead of grey.
     """
-    blurred = cv2.GaussianBlur(image, (0, 0), sigma)
-    # addWeighted computes 4*image + (-4)*blurred + 128 and clips to 0..255
-    return cv2.addWeighted(image, 4, blurred, -4, 128)
+    mask = retina_mask(image).astype(np.float32)
+    pixels = image.astype(np.float32)
+    weight = cv2.GaussianBlur(mask, (0, 0), sigma)[:, :, None]
+    local_average = cv2.GaussianBlur(pixels * mask[:, :, None], (0, 0), sigma) / np.maximum(weight, 1e-3)
+    result = np.clip(4 * pixels - 4 * local_average + 128, 0, 255) * mask[:, :, None]
+    return result.astype(np.uint8)
 
 
 def apply_clahe(image: np.ndarray) -> np.ndarray:
