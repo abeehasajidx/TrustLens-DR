@@ -95,7 +95,7 @@ def plot_split_distribution(train, val, test) -> None:
         share = part["diagnosis"].value_counts(normalize=True).reindex(x, fill_value=0)
         ax.bar(x + (k - 1) * (width + 0.02), share.values, width,
                color=SPLIT_COLOURS[name], label=f"{name} (n = {len(part):,})")
-    ax.set_xticks(x, [f"{g} {config.GRADE_NAMES[g]}" for g in x], fontsize=9)
+    ax.set_xticks(x, [f"{g}\n{config.GRADE_NAMES[g]}" for g in x], fontsize=9)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
     ax.set_ylabel("Share of images in the part")
     ax.set_title("Stratified 70/15/15 split keeps each grade's share")
