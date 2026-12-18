@@ -9,6 +9,6 @@ gradio
 kaggle
 kagglehub
 huggingface_hub
-pyarrow
+pyarrow==18.1.0   # newer versions need numpy 2, which TF 2.16 does not support
 tqdm
 pytest
