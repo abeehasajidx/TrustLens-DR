@@ -11,6 +11,14 @@ data/raw/
 data/processed/
 data/cache/
 
+# EDA figures that show APTOS photos stay local (APTOS images are not redistributed here);
+# the charts (class balance, sizes, quality metrics, splits) are committed
+reports/figures/sample_grid_raw.png
+reports/figures/sample_grid_processed.png
+reports/figures/preprocessing_steps.png
+reports/figures/duplicates.png
+reports/figures/quality_rejected_examples.png
+
 # Keep the small sample set and the split files
 !data/sample/
 !data/splits/
