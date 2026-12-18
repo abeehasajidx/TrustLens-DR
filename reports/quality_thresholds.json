@@ -1,0 +1,12 @@
+{
+  "blur_min": 9.579802942598619,
+  "brightness_min": 37.85293648968767,
+  "overexposed_max": 0.0018565951371324137,
+  "retina_fraction_min": 0.3,
+  "fitted_on_images": 2111,
+  "percentiles": {
+    "blur": 2,
+    "brightness": 2,
+    "overexposed": 98
+  }
+}

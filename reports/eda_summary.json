@@ -1,0 +1,28 @@
+{
+  "images": 3662,
+  "unreadable_files": 0,
+  "class_balance": {
+    "0": 1805,
+    "1": 370,
+    "2": 999,
+    "3": 193,
+    "4": 295
+  },
+  "majority_class_accuracy": 0.4929,
+  "width_range": [
+    474,
+    4288
+  ],
+  "height_range": [
+    358,
+    2848
+  ],
+  "duplicate_groups": 270,
+  "duplicate_images": 852,
+  "duplicate_groups_with_conflicting_grades": 64,
+  "split_sizes": {
+    "train": 2111,
+    "val": 452,
+    "test": 453
+  }
+}
