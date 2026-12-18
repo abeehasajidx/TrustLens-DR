@@ -1,9 +1,11 @@
 """Fetch the datasets through their APIs, so nobody downloads anything by hand.
 
-* APTOS 2019: Kaggle API (``kagglehub``). Needs a Kaggle token in
-  ``~/.kaggle/access_token`` (or the ``KAGGLE_API_TOKEN`` variable) and the
-  competition rules accepted once on kaggle.com. The files are cached by
-  kagglehub, so a second call returns instantly.
+* APTOS 2019 (default): Hugging Face mirror that is an exact copy of the
+  Kaggle competition files (``train.csv`` + ``train_images/``). Only the
+  labelled training part is fetched; no account or token is needed.
+* APTOS 2019 (fallback, or ``APTOS_SOURCE=kaggle``): Kaggle API
+  (``kagglehub``). Needs ``KAGGLE_API_TOKEN`` in ``.env`` and the competition
+  rules accepted once on kaggle.com (Kaggle asks for account verification).
 * IDRiD (Disease Grading): Hugging Face mirror of the IEEE DataPort release
   (CC-BY-4.0). Two Parquet files are fetched with ``huggingface_hub`` and
   unpacked into ``data/raw/idrid/{train,test}/``.
@@ -27,18 +29,59 @@ def get_aptos_dir() -> Path:
     """Return the folder that holds APTOS ``train.csv`` and ``train_images/``.
 
     Order of preference: ``APTOS_DIR`` variable, the Kaggle notebook input
-    folder, then a (cached) download through the Kaggle API.
+    folder, an earlier download in ``data/raw/aptos/``, then the API chosen by
+    ``config.APTOS_SOURCE`` (Hugging Face by default, Kaggle as the fallback).
     """
     if config.APTOS_DIR_OVERRIDE:
         return Path(config.APTOS_DIR_OVERRIDE)
     if config.KAGGLE_INPUT_APTOS.exists():          # running inside a Kaggle notebook
         return config.KAGGLE_INPUT_APTOS
 
+    local = config.RAW_DIR / "aptos"
+    if _aptos_complete(local):                      # already downloaded earlier
+        return _find_aptos_root(local)
+
+    if config.APTOS_SOURCE == "kaggle":
+        return _aptos_from_kaggle()
+    try:
+        return _aptos_from_huggingface(local)
+    except Exception as error:                      # mirror unreachable: try Kaggle instead
+        print(f"Hugging Face download failed ({error}); trying the Kaggle API...")
+        return _aptos_from_kaggle()
+
+
+def _aptos_complete(folder: Path) -> bool:
+    """True when ``folder`` holds train.csv and an image for every row in it."""
+    try:
+        root = _find_aptos_root(folder)
+    except FileNotFoundError:
+        return False
+    ids = pd.read_csv(root / "train.csv")["id_code"]
+    return all((root / "train_images" / f"{i}.png").exists() for i in ids)
+
+
+def _aptos_from_huggingface(local: Path) -> Path:
+    """Download train.csv and the 3,662 training images from the Hugging Face mirror.
+
+    Interrupted downloads resume: files already on disk are skipped.
+    """
+    from huggingface_hub import snapshot_download
+
+    print(f"Fetching APTOS 2019 from Hugging Face ({config.APTOS_HF_REPO}), training images only...")
+    snapshot_download(config.APTOS_HF_REPO, repo_type="dataset", local_dir=local,
+                      allow_patterns=["data/train.csv", "data/train_images/*"], max_workers=8)
+    root = _find_aptos_root(local)
+    if not _aptos_complete(local):
+        raise RuntimeError("APTOS download incomplete; run the command again to resume.")
+    return root
+
+
+def _aptos_from_kaggle() -> Path:
+    """Download the competition files with the Kaggle API (cached by kagglehub)."""
     import kagglehub  # imported here so the rest of the code works without it
 
     print("Fetching APTOS 2019 through the Kaggle API (several GB the first time)...")
-    path = Path(kagglehub.competition_download(config.APTOS_COMPETITION))
-    return _find_aptos_root(path)
+    return _find_aptos_root(Path(kagglehub.competition_download(config.APTOS_COMPETITION)))
 
 
 def _find_aptos_root(path: Path) -> Path:

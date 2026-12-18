@@ -7,7 +7,8 @@ Environment variables (all optional) override a few settings without editing
 this file, which is handy on Kaggle notebooks:
 
 * ``TRUSTLENS_DEBUG=1``      run on a stratified 200-image subset
-* ``APTOS_DIR=/path``         use an existing APTOS copy instead of the Kaggle API
+* ``APTOS_DIR=/path``         use an existing APTOS copy instead of downloading
+* ``APTOS_SOURCE=kaggle``     fetch APTOS with the Kaggle API instead of Hugging Face
 * ``IDRID_DIR=/path``         use an existing IDRiD copy instead of Hugging Face
 * ``USE_BEN_GRAHAM=0``        ablation switch for preprocessing step 4
 * ``USE_CLASS_WEIGHTS=0``     ablation switch for class weights
@@ -71,6 +72,11 @@ KAGGLE_INPUT_APTOS = Path("/kaggle/input/aptos2019-blindness-detection")
 # --------------------------------------------------------------------------
 # Dataset sources (APIs)
 # --------------------------------------------------------------------------
+# APTOS: the Hugging Face mirror is an exact copy of the Kaggle competition files
+# (train.csv + train_images/) and needs no account; the Kaggle API is the fallback
+# for accounts that have joined the competition. Set APTOS_SOURCE=kaggle to force it.
+APTOS_SOURCE = os.environ.get("APTOS_SOURCE", "huggingface")
+APTOS_HF_REPO = "Tejaswini628/aptos-fundus-images"      # Hugging Face mirror of APTOS 2019
 APTOS_COMPETITION = "aptos2019-blindness-detection"     # Kaggle competition slug
 IDRID_HF_REPO = "amin-nejad/idrid-disease-grading"       # Hugging Face dataset mirror
 

@@ -37,10 +37,17 @@ python -c "import tensorflow as tf; print(tf.__version__)"
 
 ### Data access (through APIs, no manual download)
 
-* **APTOS 2019** is fetched with the Kaggle API (`kagglehub`). Create a token at kaggle.com → Settings → API, copy `.env.example` to `.env` and put it in `KAGGLE_API_TOKEN` (or save it to `~/.kaggle/access_token`), and accept the rules on the [competition page](https://www.kaggle.com/competitions/aptos2019-blindness-detection) once.
-* **IDRiD (Disease Grading)** is fetched from its Hugging Face mirror with `huggingface_hub` (no token needed).
-* On a Kaggle notebook with the APTOS competition attached, `/kaggle/input/aptos2019-blindness-detection` is used directly.
-* To use a copy you already have, set `APTOS_DIR=/path/to/aptos` or `IDRID_DIR=/path/to/idrid`.
+`bash scripts/download_data.sh` fetches both datasets; nobody needs to download anything by hand.
+
+| Dataset | Original source | Fetched from | Account needed |
+|---|---|---|---|
+| APTOS 2019 Blindness Detection (3,662 labelled images) | [Kaggle competition](https://www.kaggle.com/competitions/aptos2019-blindness-detection) (Asia Pacific Tele-Ophthalmology Society) | Hugging Face mirror [`Tejaswini628/aptos-fundus-images`](https://huggingface.co/datasets/Tejaswini628/aptos-fundus-images), an exact copy of the competition's `train.csv` + `train_images/` | No |
+| IDRiD, B. Disease Grading (413 train / 103 test) | [IEEE DataPort](https://ieee-dataport.org/open-access/indian-diabetic-retinopathy-image-dataset-idrid), Porwal et al. 2018 | Hugging Face mirror [`amin-nejad/idrid-disease-grading`](https://huggingface.co/datasets/amin-nejad/idrid-disease-grading) (CC-BY-4.0) | No |
+
+* **Kaggle API instead of the mirror:** set `APTOS_SOURCE=kaggle`, copy `.env.example` to `.env` and put your token in `KAGGLE_API_TOKEN`. Your account must have joined the competition (Kaggle asks for verification). The Kaggle API is also tried automatically if the mirror is unreachable.
+* **Kaggle notebook:** with the APTOS competition attached, `/kaggle/input/aptos2019-blindness-detection` is used directly.
+* **Local copy:** set `APTOS_DIR=/path/to/aptos` or `IDRID_DIR=/path/to/idrid`.
+* APTOS is used under the Kaggle competition rules; it is always cited as the APTOS 2019 / Kaggle dataset, whichever mirror it was fetched from.
 
 The repo itself holds only `data/sample/` (20 images) and the split files in `data/splits/`.
 
