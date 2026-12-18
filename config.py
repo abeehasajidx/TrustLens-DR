@@ -139,6 +139,12 @@ HYPERPARAMS = {
     "idrid_finetune": {"lr": 1e-5, "epochs": 5},
 }
 
+# Deterministic TensorFlow ops (spec section 6). Set TRUSTLENS_DETERMINISTIC=0 only if a
+# GPU op has no deterministic kernel; the run is then still seeded, just not bit-exact.
+DETERMINISTIC = _env_flag("TRUSTLENS_DETERMINISTIC", True)
+TIMING_IMAGES = 30                  # single-image predictions timed for ms/image
+IDRID_FINETUNE_VAL_FRACTION = 0.15  # part of IDRiD train held out to monitor the fine-tune
+
 EARLY_STOPPING_PATIENCE = 5
 REDUCE_LR_FACTOR = 0.3
 REDUCE_LR_PATIENCE = 2
