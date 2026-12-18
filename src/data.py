@@ -141,7 +141,8 @@ def make_splits(df: pd.DataFrame, dataset: str = "aptos", rebuild: bool = False)
     split_path = _split_file(dataset)
     if split_path.exists() and not rebuild:
         saved = pd.read_csv(split_path)
-        df = df.merge(saved[["id_code", "split"]], on="id_code", how="inner")
+        # merge from the saved file's side so the row order is exactly the saved order
+        df = saved[["id_code", "split"]].merge(df, on="id_code", how="inner")
     else:
         try:
             df, report = clean_metadata(df, load_processed_meta(dataset))
