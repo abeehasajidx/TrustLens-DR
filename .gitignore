@@ -1,0 +1,30 @@
+# Python environment and caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Data: never commit raw or processed images (they are downloaded through the API)
+data/raw/
+data/processed/
+data/cache/
+
+# Keep the small sample set and the split files
+!data/sample/
+!data/splits/
+
+# Secrets: Kaggle / Hugging Face tokens must never be committed
+kaggle.json
+access_token
+.env
+
+# OS / editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Gradio temporary files
+flagged/
+.gradio/

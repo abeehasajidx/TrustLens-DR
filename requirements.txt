@@ -1,0 +1,14 @@
+tensorflow==2.16.2
+numpy<2
+opencv-python==4.10.0.84
+pandas
+scikit-learn
+matplotlib
+seaborn
+gradio
+kaggle
+kagglehub
+huggingface_hub
+pyarrow
+tqdm
+pytest
