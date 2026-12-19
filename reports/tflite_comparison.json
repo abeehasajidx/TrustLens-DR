@@ -1,0 +1,13 @@
+{
+  "images": 453,
+  "keras_qwk": 0.7476168933278832,
+  "tflite_qwk": 0.7486581182695167,
+  "keras_accuracy": 0.6181015452538632,
+  "tflite_accuracy": 0.6423841059602649,
+  "prediction_agreement": 0.9116997792494481,
+  "keras_size_mb": 9.59924,
+  "tflite_size_mb": 2.511096,
+  "keras_ms_per_image": 143.4302861400647,
+  "tflite_ms_per_image": 495.54022206022637,
+  "qwk_loss": -0.0010412249416335007
+}
