@@ -125,3 +125,15 @@ def test_make_dataset_batches(fake_aptos):
     reg = data.make_dataset(train["processed_path"], train["diagnosis"], head="regression", batch_size=8)
     _, reg_labels = next(iter(reg))
     assert reg_labels.dtype == tf.float32 and reg_labels.shape == (8,)
+
+
+def test_ben_graham_has_no_dark_ring_and_black_background():
+    """A retina cut flat at the top keeps a black band (not grey) and no dark ring at its edge."""
+    image = make_fake_fundus(9, width=600, height=600, grade=0)
+    image[:120] = 0                                            # cut the retina flat at the top
+    out = preprocess.preprocess_image(image, use_ben_graham=True).astype(float)
+    band = out[:20, 90:134]                                    # inside the circle, above the cut
+    assert band.max() == 0
+    mask = preprocess.retina_mask(preprocess.standardise(image))
+    edge = (mask == 1) & (np.roll(mask, 3, axis=0) == 0)       # retina pixels just below the cut
+    assert abs(out[edge].mean() - 128) < 25                    # near mid-grey, not a dark ring

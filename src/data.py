@@ -270,33 +270,33 @@ def get_split_datasets(head: str = "softmax", use_ben_graham: bool = None,
 # --------------------------------------------------------------------------
 # Sample images kept in the repo
 # --------------------------------------------------------------------------
-def save_sample_images(test_df: pd.DataFrame, idrid_test: pd.DataFrame = None,
-                       per_grade: int = config.SAMPLE_PER_GRADE, max_side: int = 1024) -> pd.DataFrame:
-    """Copy a few held-out test photos per grade into ``data/sample/`` (+ labels.csv).
+def save_sample_images(idrid_test: pd.DataFrame, per_grade: int = config.SAMPLE_PER_GRADE,
+                       max_side: int = 1024) -> pd.DataFrame:
+    """Copy a few IDRiD test photos per grade into ``data/sample/`` (+ labels.csv).
 
-    Photos are shrunk to at most ``max_side`` pixels and saved as JPEG so the
-    whole folder stays small, while still being "raw" photos the app can
-    preprocess like any upload.
+    The samples come from IDRiD only: its authors release it under CC BY 4.0,
+    which allows sharing, while APTOS images are not redistributed in the
+    public repository. Photos are shrunk to at most ``max_side`` pixels and
+    saved as JPEG so the folder stays small, while still being "raw" photos
+    the app can preprocess like any upload.
     """
     config.SAMPLE_DIR.mkdir(parents=True, exist_ok=True)
-    picks = [("aptos", test_df.groupby("diagnosis", group_keys=False)
-              .apply(lambda g: g.sample(min(per_grade, len(g)), random_state=config.SEED)))]
-    if idrid_test is not None:
-        picks.append(("idrid", idrid_test.groupby("diagnosis", group_keys=False)
-                      .apply(lambda g: g.sample(1, random_state=config.SEED))))
+    for old in config.SAMPLE_DIR.glob("*.jpg"):         # drop samples from earlier runs
+        old.unlink()
+    chosen = pd.concat([group.sample(min(per_grade, len(group)), random_state=config.SEED)
+                        for _, group in idrid_test.groupby("diagnosis")])     # keeps every column
 
     rows = []
-    for source, chosen in picks:
-        for row in chosen.itertuples(index=False):
-            image = cv2.imread(str(row.path))
-            scale = max_side / max(image.shape[:2])
-            if scale < 1:
-                image = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
-            name = f"{source}_{row.id_code}.jpg"
-            cv2.imwrite(str(config.SAMPLE_DIR / name), image, [cv2.IMWRITE_JPEG_QUALITY, 92])
-            rows.append({"file": name, "source": source, "id_code": row.id_code,
-                         "diagnosis": int(row.diagnosis),
-                         "grade_name": config.GRADE_NAMES[int(row.diagnosis)]})
+    for row in chosen.itertuples(index=False):
+        image = cv2.imread(str(row.path))
+        scale = max_side / max(image.shape[:2])
+        if scale < 1:
+            image = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+        name = f"idrid_{row.id_code}.jpg"
+        cv2.imwrite(str(config.SAMPLE_DIR / name), image, [cv2.IMWRITE_JPEG_QUALITY, 92])
+        rows.append({"file": name, "source": "idrid", "id_code": row.id_code,
+                     "diagnosis": int(row.diagnosis),
+                     "grade_name": config.GRADE_NAMES[int(row.diagnosis)]})
     labels = pd.DataFrame(rows)
     labels.to_csv(config.SAMPLE_DIR / "labels.csv", index=False)
     return labels
@@ -314,14 +314,15 @@ def main() -> None:
     print(split_summary(train, val, test).to_string())
     print("Class weights (train):", compute_class_weights(train["diagnosis"]))
 
+    if config.DEBUG:
+        return
     try:
         _, _, idrid_test = make_splits(load_metadata("idrid"), dataset="idrid")
-    except Exception as error:                      # IDRiD is optional for the sample folder
-        print("IDRiD not available for samples:", error)
-        idrid_test = None
-    if not config.DEBUG:
-        labels = save_sample_images(test, idrid_test)
-        print(f"Saved {len(labels)} sample images to {config.SAMPLE_DIR}")
+    except Exception as error:                      # IDRiD is only needed for the sample folder
+        print("IDRiD not available, sample folder not refreshed:", error)
+        return
+    labels = save_sample_images(idrid_test)
+    print(f"Saved {len(labels)} IDRiD sample images to {config.SAMPLE_DIR}")
 
 
 if __name__ == "__main__":

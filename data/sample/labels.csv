@@ -1,0 +1,21 @@
+file,source,id_code,diagnosis,grade_name
+idrid_test_IDRiD_058.jpg,idrid,test_IDRiD_058,0,No DR
+idrid_test_IDRiD_071.jpg,idrid,test_IDRiD_071,0,No DR
+idrid_test_IDRiD_094.jpg,idrid,test_IDRiD_094,0,No DR
+idrid_test_IDRiD_093.jpg,idrid,test_IDRiD_093,0,No DR
+idrid_test_IDRiD_073.jpg,idrid,test_IDRiD_073,1,Mild NPDR
+idrid_test_IDRiD_101.jpg,idrid,test_IDRiD_101,1,Mild NPDR
+idrid_test_IDRiD_074.jpg,idrid,test_IDRiD_074,1,Mild NPDR
+idrid_test_IDRiD_063.jpg,idrid,test_IDRiD_063,1,Mild NPDR
+idrid_test_IDRiD_091.jpg,idrid,test_IDRiD_091,2,Moderate NPDR
+idrid_test_IDRiD_051.jpg,idrid,test_IDRiD_051,2,Moderate NPDR
+idrid_test_IDRiD_083.jpg,idrid,test_IDRiD_083,2,Moderate NPDR
+idrid_test_IDRiD_065.jpg,idrid,test_IDRiD_065,2,Moderate NPDR
+idrid_test_IDRiD_006.jpg,idrid,test_IDRiD_006,3,Severe NPDR
+idrid_test_IDRiD_018.jpg,idrid,test_IDRiD_018,3,Severe NPDR
+idrid_test_IDRiD_031.jpg,idrid,test_IDRiD_031,3,Severe NPDR
+idrid_test_IDRiD_007.jpg,idrid,test_IDRiD_007,3,Severe NPDR
+idrid_test_IDRiD_062.jpg,idrid,test_IDRiD_062,4,Proliferative DR
+idrid_test_IDRiD_057.jpg,idrid,test_IDRiD_057,4,Proliferative DR
+idrid_test_IDRiD_001.jpg,idrid,test_IDRiD_001,4,Proliferative DR
+idrid_test_IDRiD_053.jpg,idrid,test_IDRiD_053,4,Proliferative DR

@@ -1,0 +1,6 @@
+grade,name,images,share
+0,No DR,1805,0.4929
+1,Mild NPDR,370,0.101
+2,Moderate NPDR,999,0.2728
+3,Severe NPDR,193,0.0527
+4,Proliferative DR,295,0.0806

@@ -41,15 +41,16 @@ python -c "import tensorflow as tf; print(tf.__version__)"
 
 | Dataset | Original source | Fetched from | Account needed |
 |---|---|---|---|
-| APTOS 2019 Blindness Detection (3,662 labelled images) | [Kaggle competition](https://www.kaggle.com/competitions/aptos2019-blindness-detection) (Asia Pacific Tele-Ophthalmology Society) | Hugging Face mirror [`Tejaswini628/aptos-fundus-images`](https://huggingface.co/datasets/Tejaswini628/aptos-fundus-images), an exact copy of the competition's `train.csv` + `train_images/` | No |
+| APTOS 2019 Blindness Detection (3,662 labelled images) | [Kaggle competition](https://www.kaggle.com/competitions/aptos2019-blindness-detection) (Asia Pacific Tele-Ophthalmology Society) | Hugging Face copy [`Tejaswini628/aptos-fundus-images`](https://huggingface.co/datasets/Tejaswini628/aptos-fundus-images) of the competition's `train.csv` + `train_images/` | No |
 | IDRiD, B. Disease Grading (413 train / 103 test) | [IEEE DataPort](https://ieee-dataport.org/open-access/indian-diabetic-retinopathy-image-dataset-idrid), Porwal et al. 2018 | Hugging Face mirror [`amin-nejad/idrid-disease-grading`](https://huggingface.co/datasets/amin-nejad/idrid-disease-grading) (CC-BY-4.0) | No |
 
 * **Kaggle API instead of the mirror:** set `APTOS_SOURCE=kaggle`, copy `.env.example` to `.env` and put your token in `KAGGLE_API_TOKEN`. Your account must have joined the competition (Kaggle asks for verification). The Kaggle API is also tried automatically if the mirror is unreachable.
 * **Kaggle notebook:** with the APTOS competition attached, `/kaggle/input/aptos2019-blindness-detection` is used directly.
 * **Local copy:** set `APTOS_DIR=/path/to/aptos` or `IDRID_DIR=/path/to/idrid`.
-* APTOS is used under the Kaggle competition rules; it is always cited as the APTOS 2019 / Kaggle dataset, whichever mirror it was fetched from.
+* **About APTOS:** on our course lecturer's instruction we did not register for the Kaggle competition or accept its rules; the data comes from the Hugging Face copy above and is used only for this non-commercial course project. It is cited as the APTOS 2019 dataset (Kaggle) together with the Hugging Face copy.
+* **No APTOS images in this repository:** `data/sample/` holds 20 IDRiD photos (CC BY 4.0), and EDA figures that show APTOS photos are kept out of git (see `.gitignore`). Only charts, the split file and the thresholds are committed.
 
-The repo itself holds only `data/sample/` (20 images) and the split files in `data/splits/`.
+The repo itself holds only `data/sample/` (20 IDRiD images) and the split files in `data/splits/`.
 
 ## Run order
 
