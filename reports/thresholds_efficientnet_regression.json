@@ -1,0 +1,18 @@
+{
+  "run": "efficientnet_regression",
+  "thresholds": [
+    0.7421,
+    0.9621,
+    1.9421,
+    3.1121
+  ],
+  "start_thresholds": [
+    0.5,
+    1.5,
+    2.5,
+    3.5
+  ],
+  "tuned_on": "validation split",
+  "val_qwk_before": 0.6888,
+  "val_qwk_after": 0.7993
+}

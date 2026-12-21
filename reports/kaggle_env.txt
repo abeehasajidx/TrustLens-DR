@@ -1,0 +1,3 @@
+Tesla T4, 580.178.04
+Tesla T4, 580.178.04
+TensorFlow 2.16.2 Keras 3.6.0
