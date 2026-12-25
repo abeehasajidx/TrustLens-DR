@@ -1,0 +1,11 @@
+run,label,test_set,images,qwk,accuracy,macro_f1,referable_sensitivity,referable_specificity,referable_auc,params,size_mb,ms_per_image_mac_cpu
+baseline,M1 Baseline CNN,aptos,453,0.6051,0.5762,0.3712,0.3234,0.996,0.9254,423877,1.77,18.9
+mobilenet,M2 MobileNetV2,aptos,453,0.7476,0.6181,0.5111,0.5871,0.9762,0.9472,2269509,9.52,38.87
+efficientnet,M3 EfficientNetB0,aptos,453,0.8069,0.6976,0.514,0.8209,0.9048,0.96,4061096,16.88,57.1
+efficientnet_regression,M3-R EfficientNetB0 regression,aptos,453,0.8047,0.6446,0.4147,0.8756,0.8889,0.9489,4055972,16.86,52.19
+efficientnet_nobg_nocw,"E3-A no Graham, no class weights",aptos,453,0.7973,0.7417,0.5198,0.8458,0.9087,0.9636,4061096,16.88,76.12
+efficientnet_nocw,"E3-B Graham, no class weights",aptos,453,0.8111,0.7638,0.5278,0.9204,0.8968,0.9652,4061096,16.88,49.81
+efficientnet_nobg,"E3-C no Graham, class weights",aptos,453,0.8065,0.7064,0.5605,0.7512,0.9484,0.9628,4061096,16.88,56.79
+ensemble,M4 Ensemble (M2 + M3),aptos,453,0.8044,0.702,0.5679,0.6716,0.9643,0.9647,6330605,26.4,95.97
+efficientnet,M3 EfficientNetB0,idrid,103,0.5122,0.4078,0.3718,0.7656,0.7179,0.8622,4061096,16.88,
+efficientnet_idrid_ft,M3 fine-tuned on IDRiD train,idrid,103,0.5236,0.3981,0.3729,0.75,0.7436,0.8626,4061096,16.88,

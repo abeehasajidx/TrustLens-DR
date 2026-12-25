@@ -18,6 +18,8 @@ reports/figures/sample_grid_processed.png
 reports/figures/preprocessing_steps.png
 reports/figures/duplicates.png
 reports/figures/quality_rejected_examples.png
+reports/figures/failure_cases.png
+reports/figures/gradcam_grid.png
 
 # Keep the small sample set and the split files
 !data/sample/

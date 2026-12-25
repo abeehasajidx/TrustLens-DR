@@ -1,0 +1,26 @@
+{
+  "efficientnet": {
+    "refer_above": 1.3574,
+    "amber_above": 1.1308,
+    "fitted_on": "APTOS validation split (452 images)",
+    "mc_passes": 20
+  },
+  "mobilenet": {
+    "refer_above": 1.3055,
+    "amber_above": 0.958,
+    "fitted_on": "APTOS validation split (452 images)",
+    "mc_passes": 20
+  },
+  "ensemble": {
+    "refer_above": 1.3837,
+    "amber_above": 1.1267,
+    "fitted_on": "APTOS validation split (452 images)",
+    "mc_passes": 20
+  },
+  "tflite": {
+    "refer_above": 1.2421,
+    "amber_above": 0.8351,
+    "fitted_on": "APTOS validation split (452 images)",
+    "mc_passes": 1
+  }
+}

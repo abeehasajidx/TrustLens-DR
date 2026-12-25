@@ -1,0 +1,49 @@
+{
+  "model": "M3 EfficientNetB0",
+  "mc_passes": 20,
+  "entropy_threshold": 1.3721,
+  "threshold_rule": "keeps 85% of the validation split",
+  "test_images": 453,
+  "test_referred": 64,
+  "test_referred_share": 0.1413,
+  "qwk_all_mc_mean": 0.8273,
+  "qwk_all_single_pass": 0.8069,
+  "qwk_kept": 0.8613,
+  "mean_entropy_correct": 0.947,
+  "mean_entropy_wrong": 1.264,
+  "table": [
+    {
+      "coverage": 1.0,
+      "images_kept": 453,
+      "qwk": 0.8273,
+      "accuracy": 0.6954,
+      "referable_sensitivity": 0.8159,
+      "random_qwk": 0.8273
+    },
+    {
+      "coverage": 0.9,
+      "images_kept": 408,
+      "qwk": 0.8507,
+      "accuracy": 0.7353,
+      "referable_sensitivity": 0.8412,
+      "random_qwk": 0.827
+    },
+    {
+      "coverage": 0.8,
+      "images_kept": 362,
+      "qwk": 0.8751,
+      "accuracy": 0.7707,
+      "referable_sensitivity": 0.8643,
+      "random_qwk": 0.827
+    },
+    {
+      "coverage": 0.7,
+      "images_kept": 317,
+      "qwk": 0.8785,
+      "accuracy": 0.795,
+      "referable_sensitivity": 0.8762,
+      "random_qwk": 0.8272
+    }
+  ],
+  "headline": "By referring the 14% most uncertain test images (64 of 453) to a specialist, QWK rose from 0.827 to 0.861."
+}
