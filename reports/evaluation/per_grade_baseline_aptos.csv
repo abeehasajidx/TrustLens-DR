@@ -1,0 +1,6 @@
+grade,name,precision,recall,f1,images
+0,No DR,0.8559,0.9655,0.9074,203
+1,Mild NPDR,0.2468,0.7959,0.3768,49
+2,Moderate NPDR,0.7857,0.0809,0.1467,136
+3,Severe NPDR,0.2857,0.56,0.3784,25
+4,Proliferative DR,0.3333,0.025,0.0465,40
